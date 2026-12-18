@@ -1,0 +1,80 @@
+<section class="page">
+  <header class="page-heading">
+    <div>
+      <h1>Team</h1>
+      <p>Manage workspace access and member accounts.</p>
+    </div>
+    <button type="button" class="button primary" (click)="open()">+ Add member</button>
+  </header>
+  @if (notice()) {
+    <p role="status" class="notice">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="error-message">{{ error() }}</p>
+  }
+  @if (editing()) {
+    <section class="panel editor" aria-labelledby="team-form-title">
+      <h2 id="team-form-title">New team member</h2>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label>Full name <input formControlName="name" autocomplete="off" /></label>
+        <label>Email <input type="email" formControlName="email" autocomplete="off" /></label>
+        <label
+          >Initial password
+          <input type="password" formControlName="password" autocomplete="new-password" /><small
+            >Use at least 12 characters and share securely.</small
+          ></label
+        >
+        <label
+          >Role
+          <select formControlName="role">
+            <option value="member">Member</option>
+            <option value="admin">Administrator</option>
+          </select></label
+        >
+        <div class="actions">
+          <button type="button" class="button" (click)="close()" [disabled]="pending()">
+            Cancel</button
+          ><button type="submit" class="button primary" [disabled]="pending()">
+            {{ pending() ? 'Adding…' : 'Add member' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+  <section class="panel members">
+    <h2>Workspace members</h2>
+    @if (loading()) {
+      <p class="muted" role="status">Loading members…</p>
+    }
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.id) {
+            <tr>
+              <th scope="row">{{ member.name }}</th>
+              <td>{{ member.email }}</td>
+              <td>
+                <span class="role" [class.admin]="member.role === 'admin'">{{
+                  member.role === 'admin' ? 'Administrator' : 'Member'
+                }}</span>
+              </td>
+            </tr>
+          } @empty {
+            @if (!loading()) {
+              <tr>
+                <td colspan="3">No members found.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

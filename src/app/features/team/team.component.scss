@@ -1,0 +1,72 @@
+.editor,
+.members {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+}
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+label small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.actions {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+}
+thead th {
+  font-size: 12px;
+  color: var(--muted);
+  background: #f8f7fb;
+}
+.role {
+  border-radius: 15px;
+  padding: 5px 10px;
+  background: #edf1eb;
+  color: #456446;
+  font-size: 12px;
+}
+.role.admin {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+.notice {
+  padding: 12px;
+  border-radius: 7px;
+  background: #e5f2eb;
+  color: #37684e;
+}
+@media (max-width: 600px) {
+  form {
+    grid-template-columns: 1fr;
+  }
+}

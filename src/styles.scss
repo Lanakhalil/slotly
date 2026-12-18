@@ -1,6 +1,10 @@
 :root {
-  --border: #e7e3ed;
-  --muted: #645f75;
+  --border: #e4e0eb;
+  --muted: #686277;
+  --primary: #6c58a7;
+  --primary-dark: #4d397e;
+  --primary-soft: #eee8fa;
+  --surface: #fff;
   color-scheme: light;
 }
 * {
@@ -18,10 +22,112 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 :focus-visible {
   outline: 2px solid #5b449c;
   outline-offset: 2px;
+}
+.button,
+input,
+select,
+textarea {
+  border: 1px solid #dcd7e5;
+  background: #fff;
+  color: #3e394e;
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 9px 13px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) {
+  background: #f6f2fb;
+}
+.button.primary {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+.button.quiet {
+  border-color: transparent;
+  background: transparent;
+}
+.button.danger {
+  color: #9a3545;
+  border-color: #e8cbd0;
+}
+.page {
+  max-width: 1440px;
+  padding: 34px 44px;
+  margin: 0 auto;
+}
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.page-heading h1 {
+  font-size: clamp(29px, 4vw, 42px);
+  letter-spacing: -1.4px;
+  line-height: 1.1;
+  margin: 0 0 10px;
+}
+.page-heading p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.error-message {
+  color: #923f4e;
+  background: #fdf0f1;
+  border: 1px solid #f0d6da;
+  border-radius: 7px;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin: 10px 0;
+}
+.field-error {
+  color: #923f4e;
+  font-size: 12px;
+}
+.empty-state {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.muted {
+  color: var(--muted);
+}
+@media (max-width: 800px) {
+  .page {
+    padding: 24px 20px;
+  }
 }

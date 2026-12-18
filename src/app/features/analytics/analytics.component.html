@@ -1,0 +1,118 @@
+<section class="page">
+  <header class="page-heading">
+    <div>
+      <h1>Workspace insights</h1>
+      <p>Track reservations and space utilization over time.</p>
+    </div>
+    <label class="period-label"
+      >Period
+      <select #periodSelect [value]="period()" (change)="period.set(+periodSelect.value)">
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+      </select></label
+    >
+  </header>
+  @if (store.error()) {
+    <p class="error-message" role="alert">
+      {{ store.error() }} <button class="button" (click)="store.refresh()">Retry</button>
+    </p>
+  }
+  @if (store.loading()) {
+    <p class="muted" role="status">Updating insights…</p>
+  }
+  <div class="metrics">
+    <article class="panel metric">
+      <span>Active bookings</span><strong>{{ active().length }}</strong>
+    </article>
+    <article class="panel metric">
+      <span>Booked hours</span><strong>{{ hours() }}</strong>
+    </article>
+    <article class="panel metric">
+      <span>Confirmed</span><strong>{{ confirmed() }}</strong>
+    </article>
+    <article class="panel metric">
+      <span>Cancelled</span><strong>{{ cancelled() }}</strong>
+    </article>
+  </div>
+  <div class="insights-grid">
+    <section class="panel chart" aria-labelledby="activity-title">
+      <h2 id="activity-title">Daily booking activity</h2>
+      <p>Active reservations · {{ label(range().from) }} – {{ label(range().to) }}</p>
+      <div class="chart-scroll" role="region" aria-label="Daily bookings" tabindex="0">
+        <div class="bars" [style.min-width.px]="daily().length * 40">
+          @for (day of daily(); track day.date) {
+            <div
+              class="bar-column"
+              [attr.aria-label]="label(day.date) + ': ' + day.count + ' bookings'"
+            >
+              <span>{{ day.count }}</span>
+              <div class="bar-track">
+                <div [style.height.%]="(day.count / maxDaily()) * 100"></div>
+              </div>
+              <small>{{ label(day.date) }}</small>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+    <section class="panel chart" aria-labelledby="status-title">
+      <h2 id="status-title">Booking status</h2>
+      <p>All reservations in selected period</p>
+      <div class="status-total">
+        <strong>{{ bookings().length }}</strong
+        ><span>Total bookings</span>
+      </div>
+      <div class="status-bar" aria-hidden="true">
+        <div
+          class="confirmed"
+          [style.width.%]="bookings().length ? (confirmed() / bookings().length) * 100 : 0"
+        ></div>
+        <div
+          class="tentative"
+          [style.width.%]="bookings().length ? (tentative() / bookings().length) * 100 : 0"
+        ></div>
+        <div
+          class="cancelled"
+          [style.width.%]="bookings().length ? (cancelled() / bookings().length) * 100 : 0"
+        ></div>
+      </div>
+      <div class="status-row">
+        <span><i class="confirmed"></i> Confirmed</span><strong>{{ confirmed() }}</strong>
+      </div>
+      <div class="status-row">
+        <span><i class="tentative"></i> Tentative</span><strong>{{ tentative() }}</strong>
+      </div>
+      <div class="status-row">
+        <span><i class="cancelled"></i> Cancelled</span><strong>{{ cancelled() }}</strong>
+      </div>
+    </section>
+  </div>
+  <section class="panel chart utilization">
+    <h2>Space utilization</h2>
+    <p>
+      Reserved hours as a share of 8 available hours per day, including weekends. Cancelled bookings
+      are excluded.
+    </p>
+    @for (row of resourceMetrics(); track row.resource.id) {
+      <div class="utilization-row">
+        <div>
+          <strong>{{ row.resource.name }}</strong
+          ><span>{{ row.bookings }} bookings · {{ row.hours }} h</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-label]="row.resource.name + ' utilization'"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="row.utilization"
+        >
+          <div [style.width.%]="row.utilization"></div>
+        </div>
+        <strong>{{ row.utilization }}%</strong>
+      </div>
+    } @empty {
+      <p class="empty-state">Add a space to see utilization.</p>
+    }
+  </section>
+</section>

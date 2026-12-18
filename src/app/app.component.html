@@ -3,10 +3,33 @@
     <a routerLink="/schedule" class="brand" aria-label="Slotly home">
       <span class="brand-mark" aria-hidden="true"></span>slotly<span class="brand-dot">.</span>
     </a>
-    <span class="header-section">Workspace / Schedule</span>
-    <span class="workspace-name"><span></span> Studio North</span>
+    @if (session.user(); as user) {
+      <nav aria-label="Main navigation">
+        <a routerLink="/schedule" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Schedule</a
+        >
+        <a routerLink="/resources" routerLinkActive="active" ariaCurrentWhenActive="page">Spaces</a>
+        <a routerLink="/analytics" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Insights</a
+        >
+        @if (user.role === 'admin') {
+          <a routerLink="/team" routerLinkActive="active" ariaCurrentWhenActive="page">Team</a>
+        }
+      </nav>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">{{ user.name.charAt(0) }}</span>
+        <div class="account-name">
+          <strong>{{ user.name }}</strong
+          ><span>{{ user.role === 'admin' ? 'Administrator' : 'Member' }}</span>
+        </div>
+        <button type="button" class="button quiet" (click)="logout()" [disabled]="signingOut()">
+          Sign out
+        </button>
+      </div>
+    }
   </div>
 </header>
-<main>
-  <router-outlet />
-</main>
+@if (error()) {
+  <p class="global-error error-message" role="alert">{{ error() }}</p>
+}
+<main><router-outlet /></main>

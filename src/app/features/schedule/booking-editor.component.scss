@@ -1,0 +1,49 @@
+.editor {
+  padding: 24px;
+  margin: 0 0 24px;
+}
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.editor-header p {
+  margin: 0;
+  font-size: 13px;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+@media (max-width: 800px) {
+  form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

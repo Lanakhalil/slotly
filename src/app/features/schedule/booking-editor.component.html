@@ -1,0 +1,71 @@
+<section class="panel editor" aria-labelledby="editor-title">
+  <div class="editor-header">
+    <div>
+      <h2 id="editor-title">{{ bookingId() ? 'Edit booking' : 'New booking' }}</h2>
+      <p class="muted">Reserve an available space during workspace opening hours.</p>
+    </div>
+    <button
+      class="button quiet"
+      type="button"
+      (click)="closed.emit()"
+      [disabled]="pending()"
+      aria-label="Close booking form"
+    >
+      Close
+    </button>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label class="wide"
+      >Booking title <input formControlName="title" placeholder="e.g. Design review" maxlength="80"
+    /></label>
+    <label
+      >Space
+      <select formControlName="resourceId" aria-label="Space">
+        <option value="">Select a space</option>
+        @for (resource of availableResources(); track resource.id) {
+          <option [value]="resource.id">
+            {{ resource.name }} · {{ resource.capacity }} people
+          </option>
+        }
+      </select></label
+    >
+    <label>Date <input type="date" formControlName="date" /></label>
+    <label
+      >Start time
+      <select formControlName="startMinute" aria-label="Start time">
+        @for (time of times.slice(0, -1); track time) {
+          <option [ngValue]="time">{{ formatTime(time) }}</option>
+        }
+      </select></label
+    >
+    <label
+      >End time
+      <select formControlName="endMinute" aria-label="End time">
+        @for (time of times.slice(1); track time) {
+          <option [ngValue]="time">{{ formatTime(time) }}</option>
+        }
+      </select></label
+    >
+    <label>Attendees <input type="number" min="1" step="1" formControlName="attendees" /></label>
+    <label
+      >Status
+      <select formControlName="status">
+        <option value="confirmed">Confirmed</option>
+        <option value="tentative">Tentative</option>
+      </select></label
+    >
+    @if (form.hasError('timeRange') && form.touched) {
+      <p class="field-error wide">End time must be after start time.</p>
+    }
+    @if (error() || serverError()) {
+      <p class="error-message wide" role="alert">{{ error() || serverError() }}</p>
+    }
+    <div class="form-actions wide">
+      <button type="button" class="button" (click)="closed.emit()" [disabled]="pending()">
+        Cancel</button
+      ><button type="submit" class="button primary" [disabled]="pending()">
+        {{ pending() ? 'Saving…' : 'Save booking' }}
+      </button>
+    </div>
+  </form>
+</section>

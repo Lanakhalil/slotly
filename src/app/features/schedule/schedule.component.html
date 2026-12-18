@@ -1,36 +1,94 @@
 <section class="page">
-  <header class="intro">
+  <header class="page-heading">
     <div>
-      <p class="eyebrow">STUDIO NORTH · RESOURCE BOOKING</p>
       <h1>Space schedule</h1>
-      <p class="description">See where your team is meeting and when rooms are free.</p>
+      <p>Manage reservations and find available meeting spaces.</p>
     </div>
-    <span class="demo-label">Demo workspace</span>
+    <button
+      class="button primary"
+      type="button"
+      (click)="startBooking()"
+      [disabled]="store.loading() || !store.resources().length"
+    >
+      + New booking
+    </button>
   </header>
-
-  <div class="overview">
+  <div class="overview panel">
     <div>
-      <span class="metric-label">Spaces in view</span
-      ><strong>{{ visibleResources().length }}</strong>
+      <span>Spaces in view</span><strong>{{ visibleResources().length }}</strong>
     </div>
     <div>
-      <span class="metric-label">Bookings</span><strong>{{ dailyBookings().length }}</strong>
+      <span>Active bookings</span><strong>{{ visibleBookings().length }}</strong>
     </div>
-    <div>
-      <span class="metric-label">Opening hours</span
-      ><strong class="hours-value">09:00 – 17:00</strong>
-    </div>
+    <div><span>Workspace hours</span><strong class="hours-value">09:00 – 17:00</strong></div>
   </div>
-
-  <section class="calendar" aria-labelledby="schedule-title">
-    <div class="toolbar">
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+  @if (store.error()) {
+    <div class="error-message" role="alert">
+      {{ store.error() }} <button class="button" (click)="store.refresh()">Retry</button>
+    </div>
+  }
+  @if (editor(); as draft) {
+    <app-booking-editor
+      [draft]="draft"
+      [bookingId]="editingId()"
+      [resources]="store.resources()"
+      [bookings]="store.bookings()"
+      [pending]="pending()"
+      [serverError]="saveError()"
+      (saved)="save($event)"
+      (closed)="closeEditor()"
+    />
+  }
+  @if (selectedBooking(); as booking) {
+    <section class="panel booking-details" aria-label="Booking details">
       <div>
-        <p class="eyebrow">DAY VIEW</p>
+        <h2>{{ booking.title }}</h2>
+        <p>
+          {{ resourceName(booking.resourceId) }} · {{ formatDate(booking.date) }} ·
+          {{ formatTime(booking.startMinute) }}–{{ formatTime(booking.endMinute) }}
+        </p>
+        <p>{{ booking.attendees }} attendees · {{ booking.ownerName }} · {{ booking.status }}</p>
+      </div>
+      <div class="detail-actions">
+        @if (canEdit(booking)) {
+          @if (cancelling()) {
+            <span>Cancel this booking?</span
+            ><button class="button danger" [disabled]="pending()" (click)="cancel(booking)">
+              Confirm cancellation</button
+            ><button class="button" (click)="cancelling.set(false)">Keep booking</button>
+          } @else {
+            <button class="button" (click)="editBooking(booking)">Edit</button
+            ><button class="button danger" (click)="cancelling.set(true)">Cancel booking</button>
+          }
+        }
+        <button class="button quiet" (click)="selectedBooking.set(null); saveError.set('')">
+          Close
+        </button>
+      </div>
+    </section>
+  }
+  @if (saveError() && !editor()) {
+    <p class="error-message" role="alert">{{ saveError() }}</p>
+  }
+  <section class="calendar panel" aria-labelledby="schedule-title">
+    <div class="toolbar">
+      <div class="period">
         <h2 id="schedule-title">{{ dateLabel() }}</h2>
+        <span class="muted">{{ store.workspace()?.timeZone ?? 'Europe/London' }}</span>
       </div>
       <div class="controls">
         <div class="date-controls">
-          <button type="button" aria-label="Previous day" (click)="moveDay(-1)">&#8249;</button>
+          <button
+            class="button arrow"
+            type="button"
+            aria-label="Previous period"
+            (click)="movePeriod(-1)"
+          >
+            &#8249;
+          </button>
           <input
             #dateInput
             type="date"
@@ -38,62 +96,151 @@
             [value]="selectedDate()"
             (change)="changeDate(dateInput.value)"
           />
-          <button type="button" aria-label="Next day" (click)="moveDay(1)">&#8250;</button>
+          <button
+            class="button arrow"
+            type="button"
+            aria-label="Next period"
+            (click)="movePeriod(1)"
+          >
+            &#8250;
+          </button>
+          <button class="button" (click)="changeDate(store.workspace()?.today ?? selectedDate())">
+            Today
+          </button>
         </div>
-        <label class="filter">
-          <span>Space</span>
-          <select
+        <label class="filter"
+          ><span class="sr-only">Space</span
+          ><select
             #resourceSelect
+            aria-label="Space filter"
             [value]="selectedResource()"
             (change)="selectedResource.set(resourceSelect.value)"
           >
             <option value="all">All spaces</option>
-            @for (resource of resources; track resource.id) {
+            @for (resource of store.resources(); track resource.id) {
               <option [value]="resource.id">{{ resource.name }}</option>
             }
-          </select>
-        </label>
-      </div>
-    </div>
-    <div class="calendar-scroll" role="region" aria-label="Daily booking schedule" tabindex="0">
-      <div class="calendar-grid">
-        <div class="room-heading">SPACE</div>
-        <div class="time-heading">
-          @for (hour of hours; track hour) {
-            <span>{{ formatTime(hour * 60) }}</span>
+          </select></label
+        >
+        <div class="view-control" role="group" aria-label="Calendar view">
+          @for (item of views; track item) {
+            <button
+              class="button"
+              [class.selected]="view() === item"
+              [attr.aria-pressed]="view() === item"
+              (click)="changeView(item)"
+            >
+              {{ item }}
+            </button>
           }
         </div>
-        @for (lane of lanes(); track lane.resource.id) {
-          <div class="room-label">
-            <strong>{{ lane.resource.name }}</strong>
-            <span>{{ lane.resource.description }}</span>
-            <small>{{ lane.resource.capacity }} people</small>
-          </div>
-          <div class="timeline">
-            @for (booking of lane.bookings; track booking.id) {
-              <article
-                class="booking"
-                [class.tentative]="booking.status === 'tentative'"
-                [style.grid-column-start]="bookingColumn(booking.startMinute)"
-                [style.grid-column-end]="bookingColumn(booking.endMinute)"
-              >
-                <strong>{{ booking.title }}</strong>
-                <span
-                  >{{ formatTime(booking.startMinute) }} – {{ formatTime(booking.endMinute) }}</span
-                >
-                <small>{{ booking.status }}</small>
-              </article>
-            } @empty {
-              <p class="available">Available all day</p>
-            }
-          </div>
-        }
       </div>
     </div>
+    @if (store.loading()) {
+      <p class="loading" role="status">Updating schedule…</p>
+    }
+    @if (view() === 'day') {
+      <div class="calendar-scroll" role="region" aria-label="Daily booking schedule" tabindex="0">
+        <div class="calendar-grid">
+          <div class="room-heading">SPACE</div>
+          <div class="time-heading">
+            @for (hour of hours; track hour) {
+              <span>{{ formatTime(hour * 60) }}</span>
+            }
+          </div>
+          @for (lane of lanes(); track lane.resource.id) {
+            <div class="room-label">
+              <strong>{{ lane.resource.name }}</strong
+              ><span>{{ lane.resource.capacity }} people</span>
+              @if (!lane.resource.active) {
+                <small>Archived</small>
+              }
+            </div>
+            <div
+              class="timeline"
+              [class.drop-ready]="draggedId() && lane.resource.active"
+              (dragover)="lane.resource.active && allowDrop($event)"
+              (drop)="lane.resource.active && drop($event, lane.resource.id)"
+            >
+              @for (booking of lane.bookings; track booking.id) {
+                <button
+                  type="button"
+                  class="booking"
+                  [class.tentative]="booking.status === 'tentative'"
+                  [class.draggable]="canEdit(booking)"
+                  [attr.draggable]="canEdit(booking)"
+                  [style.grid-column-start]="bookingColumn(booking.startMinute)"
+                  [style.grid-column-end]="bookingColumn(booking.endMinute)"
+                  (click)="openBooking(booking)"
+                  (dragstart)="dragStart($event, booking)"
+                  (dragend)="draggedId.set(null)"
+                  [attr.aria-label]="
+                    booking.title +
+                    ', ' +
+                    formatTime(booking.startMinute) +
+                    ' to ' +
+                    formatTime(booking.endMinute)
+                  "
+                >
+                  <strong>{{ booking.title }}</strong><span
+                    >{{ formatTime(booking.startMinute) }} –
+                    {{ formatTime(booking.endMinute) }}</span
+                  ><small>{{ booking.status }}</small>
+                </button>
+              } @empty {
+                <p class="available">
+                  {{ lane.resource.active ? 'Available all day' : 'Archived space' }}
+                </p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+      @if (!lanes().length && !store.loading()) {
+        <div class="empty-state">No spaces to display.</div>
+      }
+    } @else {
+      <div class="calendar-scroll" role="region" aria-label="Calendar overview" tabindex="0">
+        <div class="period-grid" [class.month]="view() === 'month'">
+          @for (weekday of weekdays; track weekday) {
+            <div class="weekday">{{ weekday }}</div>
+          }
+          @for (day of days(); track day.date) {
+            <div
+              class="calendar-day"
+              [class.outside]="
+                view() === 'month' && day.date.slice(0, 7) !== selectedDate().slice(0, 7)
+              "
+            >
+              <button
+                class="day-label"
+                type="button"
+                (click)="showDay(day.date)"
+                [class.current]="day.date === store.workspace()?.today"
+              >
+                {{ view() === 'week' ? shortDate(day.date) : day.date.slice(-2) }}
+              </button>
+              @for (booking of day.bookings; track booking.id) {
+                <button
+                  type="button"
+                  class="mini-booking"
+                  [class.tentative]="booking.status === 'tentative'"
+                  (click)="openBooking(booking)"
+                >
+                  <strong>{{ formatTime(booking.startMinute) }} {{ booking.title }}</strong
+                  ><span>{{ resourceName(booking.resourceId) }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
     <footer class="legend">
-      <span><i class="confirmed-key"></i> Confirmed</span>
-      <span><i class="tentative-key"></i> Tentative</span>
-      <span>Times shown in workspace local time</span>
+      <span><i></i> Confirmed</span><span><i class="tentative-key"></i> Tentative</span
+      ><span class="legend-note"
+        >Select a booking for details. Drag to reschedule in Day view.</span
+      >
     </footer>
   </section>
 </section>

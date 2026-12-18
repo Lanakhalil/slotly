@@ -1,0 +1,140 @@
+.login-page {
+  min-height: calc(100vh - 76px);
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 48px;
+  gap: 68px;
+}
+.login-card {
+  max-width: 420px;
+  width: 100%;
+  margin: auto;
+}
+h1 {
+  font-size: 36px;
+  letter-spacing: -1.2px;
+  margin: 0 0 10px;
+}
+p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 28px;
+}
+form {
+  display: grid;
+  gap: 15px;
+}
+form label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+form input {
+  width: 100%;
+}
+form button {
+  margin-top: 8px;
+}
+.demo {
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  padding-top: 20px;
+}
+.demo h2 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+.demo p {
+  font-size: 13px;
+  margin: 0 0 13px;
+}
+.demo-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.login-visual {
+  min-height: 460px;
+  border-radius: 24px;
+  background: #312849;
+  color: white;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.login-visual h2 {
+  font-size: 25px;
+  margin: 0;
+}
+.visual-calendar {
+  background: #fdfcff;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 16px;
+  transform: rotate(-3deg);
+  box-shadow: 0 25px 55px #211b35;
+}
+.visual-header {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.visual-header span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d1c6e8;
+}
+.visual-grid {
+  position: relative;
+  height: 220px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: repeating-linear-gradient(to bottom, #fff 0, #fff 43px, #e9e3f0 44px);
+}
+.visual-grid > div:not(.event) {
+  border-left: 1px solid #e9e3f0;
+}
+.event {
+  position: absolute;
+  font-size: 12px;
+  padding: 12px 8px;
+  border-radius: 5px;
+  background: #dfd3fa;
+  color: #4e397b;
+  left: 5%;
+  width: 42%;
+}
+.event.one {
+  top: 10px;
+}
+.event.two {
+  top: 70px;
+  left: 52%;
+  background: #e9f2e7;
+  color: #3d6544;
+}
+.event.three {
+  top: 142px;
+  left: 27%;
+  background: #fbefd6;
+  color: #75591f;
+}
+@media (max-width: 850px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    padding: 32px 22px;
+  }
+  .login-visual {
+    display: none;
+  }
+}

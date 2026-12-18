@@ -1,0 +1,60 @@
+<section class="login-page">
+  <div class="login-card">
+    <h1>Welcome to Slotly</h1>
+    <p>Sign in to manage your shared workspace.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label
+        >Email address
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="you@example.com"
+      /></label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Enter a valid email address.</span>
+      }
+      <label
+        >Password <input type="password" formControlName="password" autocomplete="current-password"
+      /></label>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">Enter your password.</span>
+      }
+      @if (error()) {
+        <p class="error-message" role="alert">{{ error() }}</p>
+      }
+      <button class="button primary" type="submit" [disabled]="pending()">
+        {{ pending() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+    @if (demo()) {
+      <div class="demo">
+        <h2>Explore the demo</h2>
+        <p>Try either role using fictional workspace data.</p>
+        <div class="demo-actions">
+          <button type="button" class="button" (click)="fillDemo('admin')" [disabled]="pending()">
+            Administrator
+          </button>
+          <button type="button" class="button" (click)="fillDemo('member')" [disabled]="pending()">
+            Member
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="login-visual" aria-hidden="true">
+    <div class="visual-calendar">
+      <div class="visual-header"><span></span><span></span><span></span></div>
+      <div class="visual-grid">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+        <div class="event one">Workshop</div>
+        <div class="event two">Team sync</div>
+        <div class="event three">Focus time</div>
+      </div>
+    </div>
+    <h2>Make room for good work.</h2>
+  </div>
+</section>

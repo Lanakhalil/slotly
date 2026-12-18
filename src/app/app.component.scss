@@ -8,10 +8,11 @@
 .header-inner {
   max-width: 1440px;
   margin: auto;
-  padding: 18px 44px;
+  padding: 14px 44px;
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 32px;
+  min-height: 76px;
 }
 .brand {
   display: inline-flex;
@@ -27,7 +28,7 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: #6c58a7;
+  background: var(--primary);
   margin-right: 8px;
   position: relative;
 }
@@ -49,34 +50,66 @@
   bottom: 6px;
 }
 .brand-dot {
-  color: #6c58a7;
+  color: var(--primary);
 }
-.header-section {
+nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+nav a {
   color: var(--muted);
   font-size: 14px;
-  padding-left: 30px;
-  border-left: 1px solid var(--border);
-}
-.workspace-name {
-  margin-left: auto;
-  color: #4c495d;
+  text-decoration: none;
+  padding: 10px 13px;
+  border-radius: 7px;
   font-weight: 600;
-  font-size: 13px;
+}
+nav a.active,
+nav a:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+.account {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
+  margin-left: auto;
 }
-.workspace-name span {
-  width: 8px;
-  height: 8px;
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #458a75;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 750;
 }
-@media (max-width: 650px) {
+.account-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.account-name span {
+  color: var(--muted);
+}
+.global-error {
+  margin: 12px auto;
+  max-width: 1200px;
+}
+@media (max-width: 780px) {
   .header-inner {
-    padding: 15px 20px;
+    padding: 12px 20px;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  .header-section {
+  nav {
+    order: 3;
+    width: 100%;
+  }
+  .account-name {
     display: none;
   }
 }

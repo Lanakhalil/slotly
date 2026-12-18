@@ -1,0 +1,71 @@
+<section class="page">
+  <header class="page-heading">
+    <div>
+      <h1>Spaces</h1>
+      <p>Manage the rooms and resources available for booking.</p>
+    </div>
+    @if (session.user()?.role === 'admin') {
+      <button class="button primary" (click)="open()">+ Add space</button>
+    }
+  </header>
+  @if (notice()) {
+    <p role="status" class="notice">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="error-message">
+      {{ error() }}
+      @if (!editing()) {
+        <button class="button" (click)="load()">Retry</button>
+      }
+    </p>
+  }
+  @if (editing()) {
+    <section class="panel editor" aria-labelledby="resource-title">
+      <h2 id="resource-title">{{ editingId() ? 'Edit space' : 'New space' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label>Name <input formControlName="name" maxlength="60" /></label>
+        <label>Capacity <input formControlName="capacity" type="number" min="1" max="500" /></label>
+        <label class="wide"
+          >Description <textarea formControlName="description" rows="3" maxlength="200"></textarea>
+        </label>
+        <label class="check wide"
+          ><input type="checkbox" formControlName="active" /> Available for bookings</label
+        >
+        <div class="actions wide">
+          <button class="button" type="button" [disabled]="pending()" (click)="close()">
+            Cancel</button
+          ><button class="button primary" type="submit" [disabled]="pending()">
+            {{ pending() ? 'Saving…' : 'Save space' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+  @if (loading()) {
+    <p class="muted" role="status">Loading spaces…</p>
+  }
+  <div class="resource-grid">
+    @for (resource of resources(); track resource.id) {
+      <article class="panel room">
+        <div class="room-top">
+          <div class="room-icon" aria-hidden="true"><span></span></div>
+          <span class="room-status" [class.archived]="!resource.active">{{
+            resource.active ? 'Active' : 'Archived'
+          }}</span>
+        </div>
+        <h2>{{ resource.name }}</h2>
+        <p>{{ resource.description || 'No description provided.' }}</p>
+        <div class="room-footer">
+          <span>{{ resource.capacity }} people</span>
+          @if (session.user()?.role === 'admin') {
+            <button class="button" (click)="open(resource)">Edit space</button>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (!loading()) {
+        <p class="empty-state">No spaces have been added yet.</p>
+      }
+    }
+  </div>
+</section>
