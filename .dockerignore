@@ -1,0 +1,12 @@
+node_modules
+dist
+.angular
+.git
+.github
+data
+.env*
+*.sqlite*
+coverage
+test-results
+playwright-report
+e2e
