@@ -1,0 +1,99 @@
+<section class="page">
+  <header class="intro">
+    <div>
+      <p class="eyebrow">STUDIO NORTH · RESOURCE BOOKING</p>
+      <h1>Space schedule</h1>
+      <p class="description">See where your team is meeting and when rooms are free.</p>
+    </div>
+    <span class="demo-label">Demo workspace</span>
+  </header>
+
+  <div class="overview">
+    <div>
+      <span class="metric-label">Spaces in view</span
+      ><strong>{{ visibleResources().length }}</strong>
+    </div>
+    <div>
+      <span class="metric-label">Bookings</span><strong>{{ dailyBookings().length }}</strong>
+    </div>
+    <div>
+      <span class="metric-label">Opening hours</span
+      ><strong class="hours-value">09:00 – 17:00</strong>
+    </div>
+  </div>
+
+  <section class="calendar" aria-labelledby="schedule-title">
+    <div class="toolbar">
+      <div>
+        <p class="eyebrow">DAY VIEW</p>
+        <h2 id="schedule-title">{{ dateLabel() }}</h2>
+      </div>
+      <div class="controls">
+        <div class="date-controls">
+          <button type="button" aria-label="Previous day" (click)="moveDay(-1)">&#8249;</button>
+          <input
+            #dateInput
+            type="date"
+            aria-label="Schedule date"
+            [value]="selectedDate()"
+            (change)="changeDate(dateInput.value)"
+          />
+          <button type="button" aria-label="Next day" (click)="moveDay(1)">&#8250;</button>
+        </div>
+        <label class="filter">
+          <span>Space</span>
+          <select
+            #resourceSelect
+            [value]="selectedResource()"
+            (change)="selectedResource.set(resourceSelect.value)"
+          >
+            <option value="all">All spaces</option>
+            @for (resource of resources; track resource.id) {
+              <option [value]="resource.id">{{ resource.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="calendar-scroll" role="region" aria-label="Daily booking schedule" tabindex="0">
+      <div class="calendar-grid">
+        <div class="room-heading">SPACE</div>
+        <div class="time-heading">
+          @for (hour of hours; track hour) {
+            <span>{{ formatTime(hour * 60) }}</span>
+          }
+        </div>
+        @for (lane of lanes(); track lane.resource.id) {
+          <div class="room-label">
+            <strong>{{ lane.resource.name }}</strong>
+            <span>{{ lane.resource.description }}</span>
+            <small>{{ lane.resource.capacity }} people</small>
+          </div>
+          <div class="timeline">
+            @for (booking of lane.bookings; track booking.id) {
+              <article
+                class="booking"
+                [class.tentative]="booking.status === 'tentative'"
+                [style.grid-column-start]="bookingColumn(booking.startMinute)"
+                [style.grid-column-end]="bookingColumn(booking.endMinute)"
+              >
+                <strong>{{ booking.title }}</strong>
+                <span
+                  >{{ formatTime(booking.startMinute) }} – {{ formatTime(booking.endMinute) }}</span
+                >
+                <small>{{ booking.status }}</small>
+              </article>
+            } @empty {
+              <p class="available">Available all day</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <footer class="legend">
+      <span><i class="confirmed-key"></i> Confirmed</span>
+      <span><i class="tentative-key"></i> Tentative</span>
+      <span>Times shown in workspace local time</span>
+    </footer>
+  </section>
+</section>

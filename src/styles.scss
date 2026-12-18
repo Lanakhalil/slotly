@@ -1,0 +1,27 @@
+:root {
+  --border: #e7e3ed;
+  --muted: #645f75;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: #f5f3f8;
+  color: #292438;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+:focus-visible {
+  outline: 2px solid #5b449c;
+  outline-offset: 2px;
+}
